@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karine — agora é nosso</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-yes">
+  <canvas id="confetti"></canvas>
+
+  <section class="envelope-wrap" id="envelope-wrap">
+    <button class="envelope" id="open-btn" aria-label="Abrir carta">
+      <span class="seal">💌</span>
+      <span class="envelope-text">Toque pra abrir, Karine</span>
+    </button>
+  </section>
+
+  <main class="card glass reveal hidden" id="moment">
+    <div class="ring-stage">
+      <div class="ring-halo"></div>
+      <div class="ring-emoji">💍</div>
+    </div>
+
+    <h1>Fechado, Karine!</h1>
+    <p class="tag">oficialmente minha namorada</p>
+
+    <div class="polaroids">
+      <figure class="polaroid tilt-left">
+        <img src="karine1.jpg" alt="Karine">
+        <figcaption>esse olhar acaba comigo</figcaption>
+      </figure>
+      <figure class="polaroid tilt-center">
+        <img src="karine2.jpg" alt="Karine">
+        <figcaption>meu lugar favorito</figcaption>
+      </figure>
+      <figure class="polaroid tilt-right">
+        <img src="karine3.jpg" alt="Karine">
+        <figcaption>sorte grande a minha</figcaption>
+      </figure>
+    </div>
+
+    <article class="letter" id="letter-text">
+      <p>
+        Pronto, Karine. Agora minha vida tá completa de verdade. Não quero mais nada da vida, não sinto falta de mais nada além de ter você comigo.
+      </p>
+      <p>
+        Olho pra essas três fotos e ainda fico sem acreditar que eu tive essa sorte. Você tem um jeito único, um sorriso que desarma qualquer cansaço e faz tudo fazer sentido.
+      </p>
+      <p>
+        Obrigado por dizer sim. Que a gente ria muito, se cuide sempre e construa mil histórias. Te amo demais, meu amor.
+      </p>
+    </article>
+
+    <div class="actions">
+      <button type="button" class="btn-soft" id="speak-btn">Ouvir em voz alta</button>
+      <button type="button" class="btn-soft" id="burst-btn">Soltar mais brilho ✨</button>
+    </div>
+  </main>
+
+  <script>
+    const openBtn = document.getElementById('open-btn');
+    const envelopeWrap = document.getElementById('envelope-wrap');
+    const moment = document.getElementById('moment');
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function spawnConfetti(count = 90) {
+      const colors = ['#c93b63', '#f4a5b9', '#ffd166', '#fff0f5', '#9b2c50'];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 120,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          vx: -2 + Math.random() * 4,
+          vy: 2 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vr: -0.1 + Math.random() * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    (function renderConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.y < canvas.height + 30);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      requestAnimationFrame(renderConfetti);
+    })();
+
+    openBtn.addEventListener('click', () => {
+      envelopeWrap.classList.add('fade-out');
+      setTimeout(() => {
+        envelopeWrap.style.display = 'none';
+        moment.classList.remove('hidden');
+        requestAnimationFrame(() => moment.classList.add('show'));
+        spawnConfetti(120);
+      }, 350);
+    });
+
+    document.getElementById('burst-btn').addEventListener('click', () => spawnConfetti(70));
+
+    document.getElementById('speak-btn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const text = Array.from(document.querySelectorAll('#letter-text p'))
+        .map(p => p.textContent.trim())
+        .join(' ');
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'pt-BR';
+      utter.rate = 0.96;
+      window.speechSynthesis.speak(utter);
+    });
+  </script>
+</body>
+</html>

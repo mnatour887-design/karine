@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pra Karine...</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-ask">
+  <canvas id="hearts-bg"></canvas>
+
+  <main class="card glass">
+    <div class="pill">pergunta séria (ou quase)</div>
+    <h1>Ei, Karine...</h1>
+    <p class="subtitle">Prometo que só vai demorar um segundo.</p>
+    <h2>Quer ser minha namorada?</h2>
+
+    <div class="arena" id="arena">
+      <a href="sim.html" class="btn-sim" id="btn-sim">Sim!</a>
+      <button type="button" class="btn-nao" id="btn-nao">Não</button>
+    </div>
+    <p class="hint" id="hint">Dica: o botão de cima funciona bem melhor.</p>
+  </main>
+
+  <script>
+    const btnNao = document.getElementById('btn-nao');
+    const btnSim = document.getElementById('btn-sim');
+    const hint = document.getElementById('hint');
+    const arena = document.getElementById('arena');
+
+    const falas = [
+      'Não',
+      'Opa, errei o dedo',
+      'Karine, sério?',
+      'Esse botão tá com vergonha',
+      'Tenta de novo 👀',
+      'Não vale fugir assim'
+    ];
+
+    let tentativas = 0;
+    let escalaSim = 1;
+
+    function moverBotao() {
+      tentativas++;
+      btnNao.textContent = falas[Math.min(tentativas, falas.length - 1)];
+
+      const bw = btnNao.offsetWidth;
+      const bh = btnNao.offsetHeight;
+
+      const maxX = Math.max(8, window.innerWidth - bw - 16);
+      const maxY = Math.max(8, window.innerHeight - bh - 16);
+
+      const x = Math.floor(Math.random() * maxX);
+      const y = Math.floor(Math.random() * maxY);
+
+      btnNao.style.position = 'fixed';
+      btnNao.style.left = x + 'px';
+      btnNao.style.top = y + 'px';
+      btnNao.style.zIndex = '30';
+
+      escalaSim = Math.min(1.38, escalaSim + 0.06);
+      btnSim.style.transform = `scale(${escalaSim})`;
+
+      if (tentativas >= 3) {
+        hint.textContent = 'Acho que o destino já escolheu por você, Karine.';
+      }
+    }
+
+    btnNao.addEventListener('pointerenter', moverBotao);
+    btnNao.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moverBotao();
+    }, { passive: false });
+    btnNao.addEventListener('click', (e) => {
+      e.preventDefault();
+      moverBotao();
+    });
+
+    const canvas = document.getElementById('hearts-bg');
+    const ctx = canvas.getContext('2d');
+    let hearts = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 24; i++) {
+      hearts.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        s: 8 + Math.random() * 12,
+        v: 0.4 + Math.random() * 0.9,
+        a: 0.15 + Math.random() * 0.35
+      });
+    }
+
+    function drawHeart(x, y, s, a) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = `rgba(201, 59, 99, ${a})`;
+      ctx.beginPath();
+      ctx.moveTo(0, s / 4);
+      ctx.bezierCurveTo(s / 2, -s / 2, s, s / 3, 0, s);
+      ctx.bezierCurveTo(-s, s / 3, -s / 2, -s / 2, 0, s / 4);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    (function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const h of hearts) {
+        h.y -= h.v;
+        if (h.y < -30) {
+          h.y = canvas.height + 20;
+          h.x = Math.random() * canvas.width;
+        }
+        drawHeart(h.x, h.y, h.s, h.a);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
